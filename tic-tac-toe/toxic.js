@@ -18,6 +18,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const LOSER_AT = 10;
+  const SFX = window.SFX || new Proxy({}, { get: () => () => {} });
 
   /** Returns a function that draws from `arr` without repeats until it runs out. */
   function deck(arr) {
@@ -172,6 +173,7 @@
   function applyLevel(opts = {}) {
     const prev = level;
     level = Math.min(7, stats.streak);
+    SFX.setLevel(level);
     for (let i = 1; i <= 7; i++) root.classList.toggle('lv-' + i, i <= level);
     root.classList.toggle('lv-0', level === 0);
     root.dataset.level = String(level);
@@ -343,6 +345,7 @@
     if (!loserMode && !opts.noChain && Math.random() < 0.28) node.dataset.chain = String(Math.floor(Math.random() * CHAINS.length));
     node.dataset.step = '0';
     fillPopup(node, p);
+    SFX.popup();
     node.style.visibility = 'hidden';
     el.popups.appendChild(node);
     placePopup(node);
@@ -399,6 +402,7 @@
   });
 
   function maxChaos() {
+    SFX.siren();
     showPattern();
     say('THIS IS NO LONGER A GAME. THIS IS A PATTERN.', 'laugh');
     for (let i = 0; i < MAX_POPUPS; i++) {
@@ -490,6 +494,7 @@
     $('ch-streak-n').textContent = `${stats.streak} / ${LOSER_AT}`;
     $('ch-streak-bar').style.width = (stats.streak / LOSER_AT) * 100 + '%';
     el.chooser.hidden = false;
+    SFX.whoosh();
     lockBackground(true, true);
     setStatus(COPY.statusWaiting);
     chooserButtons[0].focus();
@@ -503,6 +508,7 @@
   chooserButtons.forEach((b) => b.addEventListener('click', () => choose(b.dataset.start)));
   // The title-bar ✕ is decorative. Clicking it gets you an insult, not an exit.
   el.chooser.querySelector('.chooser-bar .x').addEventListener('click', (e) => {
+    SFX.invalid();
     toast(pick(['Nice try. Pick one.', 'There is no escape. Choose.', 'Closing this won\'t close your losing streak.']), e, true);
     el.chooserWin.classList.remove('nope');
     void el.chooserWin.offsetWidth;
@@ -511,8 +517,17 @@
   el.chooser.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return; // no Escape: you have to pick
     e.preventDefault();
-    const i = chooserButtons.indexOf(document.activeElement);
-    chooserButtons[(i + (e.shiftKey ? -1 : 1) + chooserButtons.length) % chooserButtons.length].focus();
+    const stops = chooserButtons.concat(soundButtons);
+    const i = stops.indexOf(document.activeElement);
+    stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+  });
+  // Tabbing from the sound switches while the window is open goes back into it.
+  document.querySelector('.sound-toggles').addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || el.chooser.hidden) return;
+    e.preventDefault();
+    const stops = chooserButtons.concat(soundButtons);
+    const i = stops.indexOf(document.activeElement);
+    stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
   });
 
   /* ------------------------------------------------------------------------
@@ -568,10 +583,11 @@
   }
 
   function onCell(i, evt) {
-    if (game.phase !== 'playing') return toast(draw('inv-over', COPY.invalid.over), evt);
-    if (game.turn !== game.human) return toast(draw('inv-wait', COPY.invalid.wait), evt);
-    if (game.board[i]) return toast(draw('inv-taken', COPY.invalid.taken), evt);
+    if (game.phase !== 'playing') { SFX.invalid(); return toast(draw('inv-over', COPY.invalid.over), evt); }
+    if (game.turn !== game.human) { SFX.invalid(); return toast(draw('inv-wait', COPY.invalid.wait), evt); }
+    if (game.board[i]) { SFX.invalid(); return toast(draw('inv-taken', COPY.invalid.taken), evt); }
     game.board[i] = game.human;
+    SFX.place(true);
     const r = T.result(game.board);
     if (r) return finish(r);
     aiTurn(Math.random() < 0.6 ? draw('humanMove', COPY.humanMove) : null);
@@ -588,6 +604,7 @@
       game.timer = null;
       if (game.phase !== 'playing') return;
       game.board[T.bestMove(game.board, game.ai)] = game.ai;
+      SFX.place(false);
       const r = T.result(game.board);
       if (r) return finish(r);
       game.turn = game.human;
@@ -623,6 +640,7 @@
     render(aiWon ? r.line : null);
     el.board.classList.toggle('draw', !aiWon);
     renderStats();
+    if (aiWon) SFX.lose(); else SFX.draw();
     if (aiWon) { flash(); setStatus(draw('statusLoss', COPY.statusLoss)); say(draw('aiWin', COPY.aiWin), 'laugh'); setMood('laugh', 2600); }
     else { setStatus(draw('statusDraw', COPY.statusDraw)); say(draw('draw', COPY.draw), 'annoyed'); setMood('annoyed', 2600); }
 
@@ -655,6 +673,8 @@
   function enterLoserMode() {
     if (loserMode) return;
     loserMode = true;
+    SFX.setLoser(true);
+    SFX.loser();
     game.phase = 'over';
     clearTimeout(game.timer);
     hidePattern();
@@ -688,6 +708,27 @@
     let t = 0;
     titleTimer = setInterval(() => { document.title = titles[t++ % titles.length]; }, 1500);
   }
+
+  /* ------------------------------------------------------------------------
+   * Sound: switches, and a click for every button
+   * --------------------------------------------------------------------- */
+  const soundButtons = [$('sfx-toggle'), $('music-toggle')];
+  function renderSound() {
+    const pr = window.SFX ? SFX.prefs() : { sfx: false, music: false };
+    $('sfx-toggle').setAttribute('aria-pressed', String(pr.sfx));
+    $('sfx-toggle').textContent = 'SFX: ' + (pr.sfx ? 'ON' : 'OFF');
+    $('music-toggle').setAttribute('aria-pressed', String(pr.music));
+    $('music-toggle').textContent = 'MUSIC: ' + (pr.music ? 'ON' : 'OFF');
+  }
+  $('sfx-toggle').addEventListener('click', () => { SFX.setSfx(!SFX.prefs().sfx); renderSound(); SFX.click(); });
+  $('music-toggle').addEventListener('click', () => { SFX.setMusic(!SFX.prefs().music); renderSound(); });
+  if (!window.SFX || !(window.AudioContext || window.webkitAudioContext)) document.querySelector('.sound-toggles').hidden = true;
+  renderSound();
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button, .run');
+    if (!b || b.classList.contains('cell') || b.closest('.sound-toggles')) return;
+    SFX.click();
+  });
 
   /* ------------------------------------------------------------------------
    * Run away (leaves the page; doesn't reset anything in this tab)

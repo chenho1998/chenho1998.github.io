@@ -425,6 +425,15 @@ button { font: inherit; color: inherit; }
   #bubble::after { display: none; }
 }
 
+/* ---------- Sound switches ---------- */
+.sound-toggles { position: fixed; top: 16px; right: 16px; z-index: 140; display: flex; gap: 6px; }
+.sound-toggles button {
+  cursor: pointer; font: 800 11.5px/1 var(--mono); letter-spacing: .08em; padding: 9px 10px; border-radius: 9px;
+  background: rgb(18 12 26 / .92); color: var(--muted); border: 1.5px solid var(--line-2);
+}
+.sound-toggles button[aria-pressed="true"] { color: var(--green); border-color: rgb(61 255 143 / .5); }
+.sound-toggles button:hover { color: var(--text); border-color: var(--text); }
+
 /* ---------- Who-starts window ---------- */
 .chooser {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; overflow: auto;

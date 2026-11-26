@@ -119,6 +119,12 @@
   </footer>
 </div>
 
+<!-- Sound switches live outside the app so they still work in loser mode. -->
+<div class="sound-toggles" aria-label="Sound">
+  <button type="button" id="sfx-toggle" aria-pressed="true">SFX: ON</button>
+  <button type="button" id="music-toggle" aria-pressed="true">MUSIC: ON</button>
+</div>
+
 <!-- Effect layers. Popups sit below the board so it stays playable. -->
 <div class="stickers" aria-hidden="true">
   <span class="st-1">⚠ HUMAN ERROR</span>
@@ -173,6 +179,7 @@
 </div>
 
 <script src="game.js"></script>
+<script src="sound.js"></script>
 <script src="toxic.js"></script>
 </body>
 </html>
