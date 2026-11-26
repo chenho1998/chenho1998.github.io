@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chen Ho — Frontend Developer</title>
+<meta name="description" content="Chen Ho is a frontend developer building themeable, accessible React interfaces. Projects: a 50-component design system with live Storybook, and a tested refund flow for a back office.">
+<meta property="og:title" content="Chen Ho — Frontend Developer">
+<meta property="og:description" content="Themeable, accessible React interfaces. Design systems, product flows, and the tests that keep them honest.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chenho1998.github.io/">
+<meta name="theme-color" content="#2c5df5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c5df5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='30' fill='white'%3ECH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+  // Apply the saved theme before paint to avoid a flash.
+  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --fg: #121417;
+    --muted: #5b616b;
+    --border: #e3e3df;
+    --accent: #2c5df5;
+    --accent-fg: #ffffff;
+    --accent-soft: #e8eeff;
+    --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
+    --radius: 16px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0f13; --surface: #151820; --fg: #eceef2; --muted: #9aa1ad;
+      --border: #262a33; --accent: #6f8fff; --accent-fg: #0d0f13; --accent-soft: #1b2340;
+      --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0f13; --surface: #151820; --fg: #eceef2; --muted: #9aa1ad;
+    --border: #262a33; --accent: #6f8fff; --accent-fg: #0d0f13; --accent-soft: #1b2340;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } }
+
+  /* Nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .logo { font-weight: 700; text-decoration: none; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .logo span.mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-size: 13px; }
+  .nav ul { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; align-items: center; }
+  .nav ul a { text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 15px; }
+  .nav ul a:hover { color: var(--fg); background: var(--surface); }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer;
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+  @media (max-width: 560px) { .nav ul li.hide-sm { display: none; } }
+
+  /* Hero */
+  .hero { padding: 96px 0 72px; }
+  .eyebrow { font: 600 13px/1 var(--mono); color: var(--accent); letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px color-mix(in srgb, #22c55e 22%, transparent); }
+  h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.02; letter-spacing: -.035em; margin: 20px 0 20px; font-weight: 700; }
+  h1 .accent { color: var(--accent); }
+  .lede { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 640px; margin: 0 0 32px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 12px;
+    font-weight: 500; text-decoration: none; border: 1px solid var(--border); background: var(--surface);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn svg { width: 18px; height: 18px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 64px; }
+  .stat { background: var(--surface); padding: 20px; }
+  .stat b { display: block; font-size: 30px; letter-spacing: -.02em; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.025em; margin: 0; line-height: 1.1; }
+  .section-head p { color: var(--muted); margin: 0; }
+
+  /* Project cards */
+  .project {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow);
+  }
+  .project:nth-of-type(even) .preview { order: 2; }
+  @media (max-width: 860px) { .project { grid-template-columns: 1fr; } .project:nth-of-type(even) .preview { order: 0; } }
+  .project .body { padding: 36px; display: flex; flex-direction: column; }
+  @media (max-width: 560px) { .project .body { padding: 24px; } }
+  .project .kicker { font: 600 12px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .project h3 { font-size: 28px; letter-spacing: -.02em; margin: 10px 0 12px; line-height: 1.15; }
+  .project p { color: var(--muted); margin: 0 0 18px; }
+  .project ul.points { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .project ul.points li { padding-left: 22px; position: relative; font-size: 15.5px; }
+  .project ul.points li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+  .tag { font: 500 12.5px/1 var(--mono); padding: 6px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+  .links .btn { padding: 10px 14px; font-size: 15px; }
+
+  .preview { position: relative; min-height: 340px; display: grid; place-items: center; padding: 32px; overflow: hidden; border-right: 1px solid var(--border); }
+  .project:nth-of-type(even) .preview { border-right: 0; border-left: 1px solid var(--border); }
+  @media (max-width: 860px) { .preview, .project:nth-of-type(even) .preview { border: 0; border-bottom: 1px solid var(--border); min-height: 280px; } }
+
+  /* Preview 1: theme showcase */
+  .pv-themes {
+    background:
+      radial-gradient(circle at 20% 20%, color-mix(in srgb, #ff4fa3 18%, transparent), transparent 45%),
+      radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 50%),
+      var(--bg);
+  }
+  .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; width: 100%; max-width: 360px;
+    background: #fbfaf7; border: 1px solid #e3e3df; border-radius: 14px; padding: 24px; box-shadow: 0 20px 50px rgb(0 0 0 / .14); }
+  .tchip { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .tchip small { font: 500 11px/1 var(--mono); color: #6b7078; text-transform: uppercase; letter-spacing: .08em; }
+  .tchip:last-child { grid-column: 1 / -1; align-items: center; }
+  .demo { font-size: 14px; padding: 10px 16px; cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }
+  .demo.anime { background: #ff4fa3; color: #fff; border: 2.5px solid #1a1020; border-radius: 999px; font-weight: 700; box-shadow: 3px 4px 0 #1a1020; }
+  .demo.anime:active { transform: translate(2px, 3px) scale(.97); box-shadow: 1px 1px 0 #1a1020; }
+  .demo.pixel { background: #4c6fff; color: #fff; border: 0; border-radius: 0; font: 700 13px/1 var(--mono); letter-spacing: .05em;
+    box-shadow: inset -3px -3px 0 #2a3fa8, inset 3px 3px 0 #8ea4ff, 0 0 0 3px #111; }
+  .demo.pixel:active { box-shadow: inset 3px 3px 0 #2a3fa8, inset -3px -3px 0 #8ea4ff, 0 0 0 3px #111; }
+  .demo.brutal { background: #ffe14d; color: #111; border: 3px solid #111; border-radius: 0; font-weight: 700; text-transform: uppercase; box-shadow: 5px 5px 0 #111; }
+  .demo.brutal:active { transform: translate(5px, 5px); box-shadow: 0 0 0 #111; }
+  .demo.sketch { background: #fffdf6; color: #222; border: 2px solid #333; font: 400 17px/1 "Patrick Hand", "Comic Sans MS", "Bradley Hand", cursive;
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+  .demo.sketch:hover { background: repeating-linear-gradient(-45deg, #fffdf6 0 4px, #e9e4d4 4px 5px); }
+  .demo.neon { background: #12091f; color: #6ff6ff; border: 1.5px solid #ff3df2; border-radius: 6px; font: 700 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    box-shadow: 0 0 10px #ff3df2aa, inset 0 0 10px #ff3df255; text-shadow: 0 0 6px #6ff6ff; }
+  .demo.neon:hover { box-shadow: 0 0 18px #ff3df2, inset 0 0 14px #ff3df277; }
+
+  /* Preview 2: refund modal mock */
+  .pv-refund { background:
+      linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--bg); }
+  .modal { width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 20px 50px rgb(0 0 0 / .14); font-size: 14px; overflow: hidden; }
+  .modal header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal header b { font-size: 15px; }
+  .modal header code { font: 500 11.5px/1 var(--mono); color: var(--muted); }
+  .steps { display: flex; gap: 8px; padding: 12px 16px 4px; font-size: 12.5px; color: var(--muted); }
+  .steps span { display: inline-flex; align-items: center; gap: 6px; }
+  .steps i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--mono); font-style: normal; border: 1px solid var(--border); }
+  .steps .on { color: var(--fg); font-weight: 600; }
+  .steps .on i { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .rows { padding: 8px 16px; display: grid; gap: 2px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .row:last-child { border-bottom: 0; }
+  .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--muted); flex: none; display: grid; place-items: center; }
+  .box.on { background: var(--accent); border-color: var(--accent); }
+  .box.on::after { content: ""; width: 8px; height: 4px; border: solid var(--accent-fg); border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
+  .row .name { flex: 1; }
+  .row .sub { display: block; font-size: 12px; color: var(--muted); }
+  .row.off { opacity: .55; }
+  .badge { font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 5px; background: color-mix(in srgb, #ef4444 16%, transparent); color: #d33; text-transform: uppercase; }
+  .money { font: 600 13px/1 var(--mono); }
+  .modal footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg); border-top: 1px solid var(--border); }
+  .modal footer small { color: var(--muted); display: block; font-size: 11.5px; }
+  .modal footer b { font: 700 17px/1.2 var(--mono); }
+  .modal footer button { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 9px; padding: 9px 14px; font: 600 13px/1 var(--sans); }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .skills { grid-template-columns: 1fr; } }
+  .skill-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .skill-card h3 { margin: 0 0 14px; font-size: 18px; }
+  .skill-card .tags { margin: 0; }
+  .skill-card .tag { background: transparent; border: 1px solid var(--border); }
+
+  /* Approach */
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  @media (max-width: 860px) { .principles { grid-template-columns: 1fr; gap: 24px; } }
+  .principle .n { font: 600 13px/1 var(--mono); color: var(--accent); }
+  .principle h3 { margin: 10px 0 8px; font-size: 20px; }
+  .principle p { margin: 0; color: var(--muted); }
+
+  /* Contact */
+  .contact { background: var(--fg); color: var(--bg); border-radius: 24px; padding: 56px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; padding: 32px 24px; } }
+  .contact h2 { color: var(--bg); }
+  .contact p { color: color-mix(in srgb, var(--bg) 70%, var(--fg)); margin: 12px 0 0; }
+  .contact .links { justify-content: flex-end; }
+  @media (max-width: 860px) { .contact .links { justify-content: flex-start; } }
+  .contact .btn { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 30%, var(--fg)); }
+  .contact .btn.primary { background: var(--bg); color: var(--fg); border-color: var(--bg); }
+
+  footer.site { padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  footer.site .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="mark">CH</span>Chen Ho</a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li class="hide-sm"><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Frontend developer</span>
+      <h1 id="hero-title">I build interfaces that are <span class="accent">themeable</span>, accessible, and tested.</h1>
+      <p class="lede">Hi, I'm Chen Ho. I work in React and TypeScript, from design-system foundations (tokens, components, docs) to the product flows built on top of them.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work">See my work
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </a>
+        <a class="btn" href="https://github.com/chenho1998" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/ng-chen-ho-326650227/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><b>50</b><span>components shipped in one design system</span></div>
+        <div class="stat" role="listitem"><b>6</b><span>themes, each in light and dark</span></div>
+        <div class="stat" role="listitem"><b>144</b><span>automated tests across the two projects</span></div>
+        <div class="stat" role="listitem"><b>2</b><span>live demos, deployed on GitHub Pages</span></div>
+      </div>
+    </section>
+
+    <section id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <h2 id="work-title">Selected work</h2>
+        <p>Both projects are open source and live.</p>
+      </div>
+
+      <!-- Project: UI library -->
+      <article class="project">
+        <div class="preview pv-themes" aria-label="Preview: the same button rendered in five of the library's themes">
+          <div class="theme-grid">
+            <div class="tchip"><small>Anime</small><button class="demo anime" type="button">Save changes</button></div>
+            <div class="tchip"><small>Pixel</small><button class="demo pixel" type="button">SAVE</button></div>
+            <div class="tchip"><small>Brutalist</small><button class="demo brutal" type="button">Save</button></div>
+            <div class="tchip"><small>Sketch</small><button class="demo sketch" type="button">Save changes</button></div>
+            <div class="tchip"><small>Neon</small><button class="demo neon" type="button">Save</button></div>
+          </div>
+        </div>
+        <div class="body">
+          <span class="kicker">Design system · 2026</span>
+          <h3>UI Library</h3>
+          <p>A themeable, accessible React component library: 50 components and 40 icons built on design tokens, with Radix UI handling overlays, focus, keyboard and ARIA.</p>
+          <ul class="points">
+            <li>Token build generates an OKLCH palette and <strong>fails</strong> if any text/background pair misses WCAG contrast</li>
+            <li><code>createTheme()</code> restyles every component from one brand colour; five expressive themes (anime, pixel, brutalist, sketch, neon) ship built in</li>
+            <li>114 unit, interaction and axe tests, Playwright visual regression, and bundle-size budgets in CI</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Radix UI</span><span class="tag">Storybook 10</span><span class="tag">Playwright</span><span class="tag">pnpm monorepo</span>
+          </div>
+          <div class="links">
+            <a class="btn primary" href="https://chenho1998.github.io/ui-library/" target="_blank" rel="noopener">Live Storybook ↗</a>
+            <a class="btn" href="https://chenho1998.github.io/ui-library/?path=/story/getting-started-themes--gallery" target="_blank" rel="noopener">Themes gallery ↗</a>
+            <a class="btn" href="https://github.com/chenho1998/ui-library" target="_blank" rel="noopener">Source</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project: Refund flow -->
+      <article class="project">
+        <div class="preview pv-refund" aria-label="Preview: the refund modal, step one, selecting items to refund">
+          <div class="modal" aria-hidden="true">
+            <header><b>Refund order</b><code>ORD-10482</code></header>
+            <div class="steps"><span class="on"><i>1</i>Select</span><span>›</span><span><i>2</i>Review</span><span>›</span><span><i>3</i>Confirm</span></div>
+            <div class="rows">
+              <div class="row"><span class="box on"></span><span class="name">Iced Spanish Latte<span class="sub">+ Extra Shot</span></span><span class="money">RM 15.90</span></div>
+              <div class="row"><span class="box on"></span><span class="name">Delivery fee</span><span class="money">RM 5.00</span></div>
+              <div class="row off"><span class="box"></span><span class="name">Iced Spanish Latte<span class="sub">+ Extra Shot</span></span><span class="badge">Refunded</span></div>
+            </div>
+            <footer><div><small>Refund total</small><b>RM 20.90</b></div><button type="button" tabindex="-1">Continue</button></footer>
+          </div>
+        </div>
+        <div class="body">
+          <span class="kicker">Product flow · 2026</span>
+          <h3>Back-office Refund Flow</h3>
+          <p>A multi-step refund flow for a food &amp; beverage back office, built as a senior frontend technical assessment. Staff pick items, add-ons and fees, review a server-calculated total, and confirm.</p>
+          <ul class="points">
+            <li>Pure domain layer: money in minor units, eligibility rules and <code>calculateRefund()</code>, each tested on its own</li>
+            <li>Mock API with latency, failures and idempotency keys, so loading, error and retry states are real</li>
+            <li>Written decisions doc covering API design, assumptions and trade-offs, plus a CI pipeline that deploys to Pages</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">React 19</span><span class="tag">TypeScript</span><span class="tag">Vite</span><span class="tag">Tailwind 4</span><span class="tag">Radix UI</span><span class="tag">Vitest</span>
+          </div>
+          <div class="links">
+            <a class="btn primary" href="https://chenho1998.github.io/refund-flow/" target="_blank" rel="noopener">Live demo ↗</a>
+            <a class="btn" href="https://github.com/chenho1998/refund-flow/blob/main/docs/ASSESSMENT.md" target="_blank" rel="noopener">Decisions doc</a>
+            <a class="btn" href="https://github.com/chenho1998/refund-flow" target="_blank" rel="noopener">Source</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section aria-labelledby="approach-title">
+      <div class="section-head"><h2 id="approach-title">How I work</h2></div>
+      <div class="principles">
+        <div class="principle"><span class="n">01</span><h3>Tokens before components</h3><p>Colour, spacing and type live in one source of truth, so a rebrand is a config change and not a rewrite.</p></div>
+        <div class="principle"><span class="n">02</span><h3>Accessibility is a build step</h3><p>Contrast checks, axe tests and keyboard behaviour run in CI. If it isn't checked, it regresses.</p></div>
+        <div class="principle"><span class="n">03</span><h3>Business logic stays pure</h3><p>Money, rules and calculations sit outside React, where they are easy to test and easy to trust.</p></div>
+      </div>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title">
+      <div class="section-head"><h2 id="skills-title">Toolkit</h2></div>
+      <div class="skills">
+        <div class="skill-card">
+          <h3>Frontend</h3>
+          <div class="tags"><span class="tag">TypeScript</span><span class="tag">JavaScript</span><span class="tag">React</span><span class="tag">React Native</span><span class="tag">Redux</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Tailwind</span><span class="tag">Bootstrap</span></div>
+        </div>
+        <div class="skill-card">
+          <h3>Quality &amp; tooling</h3>
+          <div class="tags"><span class="tag">Vitest</span><span class="tag">Testing Library</span><span class="tag">Playwright</span><span class="tag">Storybook</span><span class="tag">Vite</span><span class="tag">Webpack</span><span class="tag">GitHub Actions</span><span class="tag">Git</span></div>
+        </div>
+        <div class="skill-card">
+          <h3>Backend &amp; design</h3>
+          <div class="tags"><span class="tag">PHP</span><span class="tag">CodeIgniter</span><span class="tag">SQL Server</span><span class="tag">Realm</span><span class="tag">Postman</span><span class="tag">Figma</span><span class="tag">Illustrator</span><span class="tag">Photoshop</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-title">
+      <div class="contact">
+        <div>
+          <h2 id="contact-title">Let's build something.</h2>
+          <p>Open to frontend and design-system roles. The quickest way to reach me is LinkedIn.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://www.linkedin.com/in/ng-chen-ho-326650227/" target="_blank" rel="noopener">Message on LinkedIn</a>
+          <a class="btn" href="https://github.com/chenho1998" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Chen Ho</span>
+    <span>Hand-written HTML &amp; CSS, hosted on GitHub Pages</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const btn = document.getElementById('theme-toggle');
+  btn.addEventListener('click', () => {
+    const root = document.documentElement;
+    const isDark = root.dataset.theme
+      ? root.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme: dark)').matches;
+    const next = isDark ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+</script>
+</body>
+</html>
