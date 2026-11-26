@@ -1,285 +1,178 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="lv-0" data-level="0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unbeatable Tic-Tac-Toe</title>
-<meta name="description" content="Tic-tac-toe against a minimax computer player. You can choose who goes first, but you can't win: the best you can do is a draw.">
-<meta property="og:title" content="Unbeatable Tic-Tac-Toe">
-<meta property="og:description" content="Pick who starts. Try to win. You can't.">
-<meta name="theme-color" content="#2c5df5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c5df5'/%3E%3Cpath d='M18 18l28 28M46 18L18 46' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>You Think You Can Win?</title>
+<meta name="description" content="Tic-tac-toe against an unbeatable AI with a very bad attitude. It gets meaner every time you lose.">
+<meta property="og:title" content="YOU THINK YOU CAN WIN?">
+<meta property="og:description" content="An AI-powered reality check. Unbeatable tic-tac-toe that gets more hostile every time you lose.">
+<meta name="theme-color" content="#07050b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307050b'/%3E%3Cpath d='M16 16l32 32M48 16L16 48' stroke='%23ff1f3d' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script>
-  try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-<style>
-  :root {
-    --bg: #f7f7f5; --surface: #fff; --fg: #121417; --muted: #5b616b; --border: #e3e3df;
-    --accent: #2c5df5; --accent-fg: #fff; --accent-soft: #e8eeff;
-    --x: #2c5df5; --o: #e5484d; --win: #fde68a;
-    --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
-    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-    --sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0d0f13; --surface: #151820; --fg: #eceef2; --muted: #9aa1ad; --border: #262a33;
-      --accent: #6f8fff; --accent-fg: #0d0f13; --accent-soft: #1b2340;
-      --x: #7c9bff; --o: #ff6b70; --win: #4a3b0c;
-      --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0d0f13; --surface: #151820; --fg: #eceef2; --muted: #9aa1ad; --border: #262a33;
-    --accent: #6f8fff; --accent-fg: #0d0f13; --accent-soft: #1b2340;
-    --x: #7c9bff; --o: #ff6b70; --win: #4a3b0c;
-    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
-    color-scheme: dark;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 48px; }
-
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; font-size: 14px; }
-  .top a { color: var(--muted); text-decoration: none; }
-  .top a:hover { color: var(--fg); }
-  .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
-  .icon-btn svg { width: 18px; height: 18px; }
-
-  h1 { font-size: clamp(30px, 8vw, 40px); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-
-  .controls { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
-  .seg { display: inline-flex; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-  .seg button { border: 0; background: transparent; color: var(--muted); font: 500 14px/1 var(--sans); padding: 9px 12px; border-radius: 8px; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-  .label { font: 500 12px/1 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 8px; }
-  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--fg); font: 500 14px/1 var(--sans); padding: 12px 14px; border-radius: 12px; cursor: pointer; }
-  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-
-  .status { min-height: 28px; font-weight: 500; margin: 8px 0 14px; display: flex; align-items: center; gap: 8px; }
-  .status .mark { font: 700 15px/1 var(--mono); }
-  .thinking::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1s steps(4) infinite; }
-  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
-
-  .board {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; aspect-ratio: 1;
-    background: var(--border); padding: 10px; border-radius: 20px; box-shadow: var(--shadow);
-  }
-  .cell {
-    border: 0; border-radius: 12px; background: var(--surface); cursor: pointer; display: grid; place-items: center;
-    font: 700 clamp(48px, 16vw, 76px)/1 var(--mono); color: var(--fg); transition: background .15s ease, transform .1s ease;
-  }
-  .cell:not(:disabled):hover { background: var(--accent-soft); }
-  .cell:not(:disabled):active { transform: scale(.96); }
-  .cell:disabled { cursor: default; }
-  .cell.X { color: var(--x); }
-  .cell.O { color: var(--o); }
-  .cell.win { background: var(--win); }
-  .cell span { animation: pop .18s ease-out; }
-  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .board.locked .cell:not(.X):not(.O) { cursor: wait; }
-
-  .score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-top: 20px; }
-  .score div { background: var(--surface); padding: 12px; text-align: center; }
-  .score b { display: block; font: 700 26px/1.1 var(--mono); }
-  .score span { font-size: 13px; color: var(--muted); }
-  .score .you b { color: var(--muted); }
-
-  .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
-  .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }
-  details { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; font-size: 15px; }
-  summary { cursor: pointer; font-weight: 500; }
-  details p { color: var(--muted); margin: 10px 0 0; }
-
-  @media (prefers-reduced-motion: reduce) { .cell span, .thinking::after { animation: none; } }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="toxic.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <a href="../">← Chen Ho</a>
-    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-    </button>
+<div class="bg-fx" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <div class="topbar">
+    <a class="run" href="../" id="run-away">← RUN AWAY</a>
   </div>
 
-  <h1>Unbeatable Tic-Tac-Toe</h1>
-  <p class="sub">Choose who goes first and try to beat the computer. The best you can do is a draw.</p>
+  <header class="hero shake-target">
+    <div class="hero-text">
+      <h1 class="title glitch" data-text="YOU THINK YOU CAN WIN?">YOU THINK YOU CAN <span class="title-win">WIN?</span></h1>
+      <p class="subtitle">An AI-powered reality check.</p>
+      <ul class="chips" aria-label="AI status">
+        <li class="chip ok"><span class="dot" aria-hidden="true"></span>ONLINE</li>
+        <li class="chip alert">HUMAN DETECTED</li>
+        <li class="chip alert" id="chip-iq">IQ SCAN: IN PROGRESS</li>
+        <li class="chip">CONFIDENCE LEVEL: <b>100%</b></li>
+        <li class="chip bad">HUMAN WIN PROBABILITY: <b>0.00%</b></li>
+      </ul>
+    </div>
 
-  <div class="controls">
-    <div>
-      <span class="label" id="first-label">Who goes first</span>
-      <div class="seg" role="group" aria-labelledby="first-label">
-        <button type="button" data-first="human" aria-pressed="true">You</button>
-        <button type="button" data-first="ai" aria-pressed="false">Computer</button>
+    <div class="opponent">
+      <div class="avatar" id="avatar" data-mood="smug">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="face" cx="50%" cy="32%" r="72%">
+              <stop offset="0" stop-color="#46186b"/>
+              <stop offset="1" stop-color="#10051a"/>
+            </radialGradient>
+          </defs>
+          <path class="horn" d="M30 40 L20 6 L48 28 Z"/>
+          <path class="horn" d="M90 40 L100 6 L72 28 Z"/>
+          <circle cx="60" cy="66" r="44" fill="url(#face)" stroke="#ff1f3d" stroke-width="3"/>
+          <ellipse cx="43" cy="61" rx="11" ry="8" fill="#ffd400"/>
+          <ellipse cx="77" cy="61" rx="11" ry="8" fill="#ffd400"/>
+          <circle class="pupil" cx="43" cy="61" r="4.2" fill="#14050c"/>
+          <circle class="pupil" cx="77" cy="61" r="4.2" fill="#14050c"/>
+          <path class="brow" d="M29 45 L54 55"/>
+          <path class="brow" d="M91 45 L66 55"/>
+          <g class="mouth smug">
+            <path d="M38 82 Q62 102 88 74" fill="none" stroke="#ff1f3d" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M52 88 l2-5 M62 91 l1-5 M72 88 l0-5" stroke="#f5f0fb" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g class="mouth laugh">
+            <path d="M36 78 Q60 110 86 78 Z" fill="#2a0010" stroke="#ff1f3d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M41 80.5 H81" stroke="#f5f0fb" stroke-width="4"/>
+          </g>
+          <g class="mouth think">
+            <path d="M46 88 Q60 84 76 88" fill="none" stroke="#ff1f3d" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+          <g class="mouth annoyed">
+            <path d="M42 92 Q60 76 80 92" fill="none" stroke="#ff1f3d" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="bubble-wrap">
+        <p class="who">UNIT-0 <span>// YOUR OPPONENT</span></p>
+        <div class="bubble">
+          <p class="sr-only" id="bubble-sr" aria-live="polite"></p>
+          <p id="bubble" aria-hidden="true"></p>
+        </div>
       </div>
     </div>
-    <button class="btn primary" id="new-game" type="button">New game</button>
+  </header>
+
+  <main class="arena">
+    <section class="board-card" aria-labelledby="board-title">
+      <h2 class="board-title" id="board-title"><span class="warn-badge" aria-hidden="true">⚠</span>YOUR LAST CHANCE TO EMBARRASS YOURSELF</h2>
+      <div class="status" id="status-wrap">
+        <p id="status"></p>
+        <div class="think-bar" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="board" id="board" role="group" aria-label="Tic-tac-toe board"></div>
+      <p class="board-foot">9 cells. 0 chances of winning.</p>
+    </section>
+
+    <aside class="stats shake-target" aria-labelledby="stats-title">
+      <div class="stats-head">
+        <h2 id="stats-title">TOXIC STATISTICS</h2>
+      </div>
+      <dl class="tiles">
+        <div class="tile t-ach"><dt>Your Achievements</dt><dd id="st-wins">0</dd><span>games won</span></div>
+        <div class="tile t-real"><dt>Your Reality Check</dt><dd id="st-losses">0</dd><span id="st-losses-sub">0 losses · 0 draws</span></div>
+        <div class="tile t-del"><dt>Your Delusion Rate</dt><dd id="st-rate">0.00%</dd><span>player win rate</span></div>
+        <div class="tile t-streak"><dt>Consecutive Disappointments</dt><dd id="st-streak">0</dd><span>10 and you're done</span></div>
+        <div class="tile t-tried"><dt>Times You've Tried</dt><dd id="st-games">0</dd><span>total games</span></div>
+        <div class="tile t-ai"><dt>Superior Intelligence</dt><dd>100%</dd><span>AI win rate</span></div>
+      </dl>
+      <div class="confidence">
+        <div class="conf-row"><span>HUMAN CONFIDENCE</span><b id="st-conf">UNREASONABLY HIGH</b></div>
+        <div class="conf-bar" aria-hidden="true"><i id="conf-bar"></i></div>
+      </div>
+      <p class="rules">Draws count as losses.</p>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>Built by <a href="../">Chen Ho</a>.</span>
+    <span class="him">YOU ARE NOT HIM.</span>
+  </footer>
+</div>
+
+<!-- Effect layers. Popups sit below the board so it stays playable. -->
+<div class="stickers" aria-hidden="true">
+  <span class="st-1">⚠ HUMAN ERROR</span>
+  <span class="st-2">UNSTABLE OPPONENT</span>
+  <span class="st-3">DO NOT FEED THE HUMAN</span>
+  <span class="st-4">⚠ SKILL NOT FOUND</span>
+</div>
+<div class="popups" id="popups" role="region" aria-label="Messages from the AI"></div>
+<div class="pattern" id="pattern" aria-hidden="true"><h2>THIS IS NO LONGER A GAME.<br><span>THIS IS A PATTERN.</span></h2></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<button class="close-all" id="close-all" type="button" hidden>I ACCEPT ALL MY FAILURES</button>
+<div class="toasts" id="toasts" aria-hidden="true"></div>
+<p class="sr-only" id="sr" aria-live="assertive"></p>
+
+<!-- Who-starts window: shown on arrival and after every game. -->
+<div class="chooser" id="chooser" role="dialog" aria-modal="true" aria-labelledby="ch-title" aria-describedby="ch-msg" hidden>
+  <div class="chooser-win" id="chooser-win">
+    <div class="chooser-bar"><span id="ch-bar">SYSTEM MESSAGE</span><span class="x" aria-hidden="true">✕</span></div>
+    <div class="chooser-body">
+      <h2 id="ch-title">WHO STARTS?</h2>
+      <p class="chooser-msg" id="ch-msg"></p>
+      <div class="streak" id="ch-streak" hidden>
+        <div class="streak-row"><span>LOSING STREAK</span><b id="ch-streak-n">0 / 10</b></div>
+        <div class="streak-bar" aria-hidden="true"><i id="ch-streak-bar"></i></div>
+      </div>
+      <p class="chooser-ask" id="ch-ask">WHO STARTS?</p>
+      <div class="chooser-actions">
+        <button type="button" class="btn btn-primary" data-start="human">ME</button>
+        <button type="button" class="btn btn-purple" data-start="ai">THE MACHINE</button>
+      </div>
+    </div>
   </div>
+</div>
 
-  <div class="status" id="status" role="status" aria-live="polite"></div>
-
-  <div class="board" id="board" role="group" aria-label="Tic-tac-toe board"></div>
-
-  <div class="score" aria-label="Score">
-    <div class="you"><b id="s-human">0</b><span>You</span></div>
-    <div><b id="s-draw">0</b><span>Draws</span></div>
-    <div><b id="s-ai">0</b><span>Computer</span></div>
+<!-- 10 losses: the game is over for this tab. -->
+<div class="ending" id="ending" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-sub" hidden tabindex="-1">
+  <div class="ending-rain" id="rain" aria-hidden="true"></div>
+  <div class="ending-card">
+    <p class="ending-kicker">// FINAL PERFORMANCE REVIEW</p>
+    <h2 class="glitch" id="end-title" data-text="CONGRATULATIONS!">CONGRATULATIONS!</h2>
+    <p class="ending-sub" id="end-sub">You have achieved absolutely nothing.</p>
+    <ul class="ending-stats">
+      <li><b id="end-losses">10</b><span>consecutive losses</span></li>
+      <li><b>0</b><span>victories</span></li>
+      <li><b>100%</b><span>disappointment</span></li>
+      <li><b>✓</b><span>AI superiority confirmed</span></li>
+    </ul>
+    <p class="loser">YOU ARE OFFICIALLY A LOSER.</p>
+    <p class="no-retry">There is no "try again". The game is over. Close the tab.</p>
+    <p class="ending-him">YOU ARE NOT HIM.</p>
   </div>
-  <div class="footer">
-    <span>Whoever goes first plays <b>X</b>.</span>
-    <button class="linkbtn" id="reset-score" type="button">Reset score</button>
-  </div>
-
-  <details>
-    <summary>How does it never lose?</summary>
-    <p>The computer uses <strong>minimax</strong>: before each move it plays out every possible remaining game in its head, assumes you'll always make your best reply, and picks the move with the best guaranteed result. Tic-tac-toe is small enough (under 550,000 positions) to search completely, and perfect play from both sides is always a draw. When several moves are equally good it picks one at random, so games don't repeat.</p>
-  </details>
 </div>
 
 <script src="game.js"></script>
-<script>
-(function () {
-  'use strict';
-  const T = window.TTT;
-  const boardEl = document.getElementById('board');
-  const statusEl = document.getElementById('status');
-  const firstButtons = document.querySelectorAll('[data-first]');
-  const scoreEls = { human: document.getElementById('s-human'), draw: document.getElementById('s-draw'), ai: document.getElementById('s-ai') };
-  const POS = ['top left', 'top middle', 'top right', 'middle left', 'centre', 'middle right', 'bottom left', 'bottom middle', 'bottom right'];
-
-  const state = { board: Array(9).fill(null), human: 'X', ai: 'O', turn: 'X', over: false, first: 'human', timer: null };
-
-  let score = { human: 0, draw: 0, ai: 0 };
-  try { const saved = JSON.parse(localStorage.getItem('ttt-score')); if (saved) score = Object.assign(score, saved); } catch (e) {}
-  try { const f = localStorage.getItem('ttt-first'); if (f === 'ai' || f === 'human') state.first = f; } catch (e) {}
-
-  const cells = POS.map((label, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'cell';
-    b.dataset.i = i;
-    b.addEventListener('click', () => humanMove(i));
-    boardEl.appendChild(b);
-    return b;
-  });
-
-  // Arrow keys move focus around the board.
-  boardEl.addEventListener('keydown', (e) => {
-    const i = Number(document.activeElement.dataset.i);
-    if (Number.isNaN(i)) return;
-    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key];
-    if (d === undefined) return;
-    e.preventDefault();
-    cells[(i + d + 9) % 9].focus();
-  });
-
-  function setStatus(html, thinking) {
-    statusEl.innerHTML = html;
-    statusEl.classList.toggle('thinking', !!thinking);
-  }
-  const markHtml = (m) => `<span class="mark" style="color:var(--${m.toLowerCase()})">${m}</span>`;
-
-  function render(winLine) {
-    state.board.forEach((m, i) => {
-      const c = cells[i];
-      const had = c.dataset.mark || '';
-      if ((m || '') !== had) {
-        c.innerHTML = m ? `<span>${m}</span>` : '';
-        c.dataset.mark = m || '';
-      }
-      c.className = 'cell' + (m ? ' ' + m : '') + (winLine && winLine.includes(i) ? ' win' : '');
-      c.disabled = !!m || state.over || state.turn !== state.human;
-      c.setAttribute('aria-label', `${POS[i]}, ${m || 'empty'}`);
-    });
-    boardEl.classList.toggle('locked', !state.over && state.turn !== state.human);
-    scoreEls.human.textContent = score.human;
-    scoreEls.draw.textContent = score.draw;
-    scoreEls.ai.textContent = score.ai;
-  }
-
-  function finish(r) {
-    state.over = true;
-    if (r.winner === 'draw') { score.draw++; setStatus('Draw. That\'s the best anyone can do.'); }
-    else if (r.winner === state.ai) { score.ai++; setStatus(`${markHtml(state.ai)} Computer wins. Try again?`); }
-    else { score.human++; setStatus('You win?! That shouldn\'t be possible.'); }
-    try { localStorage.setItem('ttt-score', JSON.stringify(score)); } catch (e) {}
-    render(r.line);
-  }
-
-  function afterMove() {
-    const r = T.result(state.board);
-    if (r) return finish(r);
-    state.turn = T.other(state.turn);
-    if (state.turn === state.ai) {
-      setStatus(`${markHtml(state.ai)} Computer is thinking`, true);
-      render();
-      state.timer = setTimeout(aiMove, 450);
-    } else {
-      setStatus(`${markHtml(state.human)} Your move`);
-      render();
-    }
-  }
-
-  function humanMove(i) {
-    if (state.over || state.turn !== state.human || state.board[i]) return;
-    state.board[i] = state.human;
-    afterMove();
-  }
-
-  function aiMove() {
-    state.timer = null;
-    if (state.over || state.turn !== state.ai) return;
-    state.board[T.bestMove(state.board, state.ai)] = state.ai;
-    afterMove();
-    // Keep keyboard users on the board after the computer moves.
-    if (!state.over && boardEl.contains(document.activeElement) && document.activeElement.disabled) {
-      const next = cells.find((c) => !c.disabled);
-      if (next) next.focus();
-    }
-  }
-
-  function newGame() {
-    clearTimeout(state.timer);
-    state.board = Array(9).fill(null);
-    state.over = false;
-    state.human = state.first === 'human' ? 'X' : 'O';
-    state.ai = T.other(state.human);
-    state.turn = 'O'; // afterMove() flips this to X, who always starts
-    firstButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.first === state.first)));
-    cells.forEach((c) => { c.innerHTML = ''; c.dataset.mark = ''; });
-    afterMove();
-  }
-
-  firstButtons.forEach((b) => b.addEventListener('click', () => {
-    state.first = b.dataset.first;
-    try { localStorage.setItem('ttt-first', state.first); } catch (e) {}
-    newGame();
-  }));
-  document.getElementById('new-game').addEventListener('click', newGame);
-  document.getElementById('reset-score').addEventListener('click', () => {
-    score = { human: 0, draw: 0, ai: 0 };
-    try { localStorage.removeItem('ttt-score'); } catch (e) {}
-    render();
-  });
-
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const root = document.documentElement;
-    const isDark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    root.dataset.theme = isDark ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
-  });
-
-  newGame();
-})();
-</script>
+<script src="toxic.js"></script>
 </body>
 </html>
