@@ -470,6 +470,12 @@ button { font: inherit; color: inherit; }
 .streak-row b { color: var(--red); }
 .streak-bar { height: 12px; border-radius: 6px; background: #0c0812; border: 1px solid var(--line-2); overflow: hidden; }
 .streak-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, var(--red-deep) 10px 20px); transition: width .6s cubic-bezier(.2, .9, .3, 1); }
+/* While choosing, popups share the window's layer and sit on top of it. */
+.choosing .popups { z-index: 95; }
+.choosing .close-all { z-index: 97; }
+.chooser-win.locked .chooser-actions .btn { opacity: .35; filter: grayscale(.7); cursor: not-allowed; box-shadow: 6px 6px 0 #000; animation: none; }
+.chooser-ask.lock-msg { color: var(--red); text-shadow: 0 0 12px rgb(255 31 61 / .5); animation: lock-pulse 1s steps(2) infinite; }
+@keyframes lock-pulse { 50% { color: var(--yellow); text-shadow: 0 0 12px rgb(255 212 0 / .5); } }
 /* Result windows: loss = red, draw = yellow. */
 .chooser-win.is-draw { border-color: var(--yellow); box-shadow: 10px 10px 0 #000, 0 0 80px rgb(255 212 0 / .3); }
 .chooser-win.is-draw .chooser-bar { background: repeating-linear-gradient(-45deg, var(--yellow) 0 12px, #111 12px 24px); color: #111; }

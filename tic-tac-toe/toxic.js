@@ -316,9 +316,17 @@
     const vh = window.innerHeight;
     const w = node.offsetWidth;
     const h = node.offsetHeight;
+    const clampX = (x) => Math.min(Math.max(4, x), Math.max(4, vw - w - 4));
+    const clampY = (y) => Math.min(Math.max(4, y), Math.max(4, vh - h - 4));
     if (loserMode) { // anywhere goes
-      node.style.left = rand(4, Math.max(4, vw - w - 4)) + 'px';
-      node.style.top = rand(4, Math.max(4, vh - h - 4)) + 'px';
+      node.style.left = clampX(rand(4, vw - w - 4)) + 'px';
+      node.style.top = clampY(rand(4, vh - h - 4)) + 'px';
+      return;
+    }
+    if (!el.chooser.hidden) { // stack them over the who-starts window
+      const c = el.chooserWin.getBoundingClientRect();
+      node.style.left = clampX(rand(c.left - w * 0.35, c.right - w * 0.65)) + 'px';
+      node.style.top = clampY(rand(c.top - h * 0.25, c.bottom - h * 0.75)) + 'px';
       return;
     }
     const b = document.querySelector('.board-card').getBoundingClientRect();
@@ -391,10 +399,13 @@
     updateCloseAll();
   }
 
+  const livePopups = () => Array.from(el.popups.querySelectorAll('.popup:not(.closing)'));
   function updateCloseAll() {
-    const n = el.popups.querySelectorAll('.popup:not(.closing)').length;
-    el.closeAll.hidden = n < 4;
-    el.closeAll.textContent = n >= 4 ? `I ACCEPT ALL MY FAILURES (${n})` : 'I ACCEPT ALL MY FAILURES';
+    const n = livePopups().length;
+    const min = loserMode ? 4 : 10; // after a normal loss you close each one yourself
+    el.closeAll.hidden = n < min;
+    el.closeAll.textContent = `I ACCEPT ALL MY FAILURES (${n})`;
+    updateLock();
   }
   el.closeAll.addEventListener('click', () => {
     clearPopups();
@@ -494,18 +505,71 @@
     $('ch-streak-n').textContent = `${stats.streak} / ${LOSER_AT}`;
     $('ch-streak-bar').style.width = (stats.streak / LOSER_AT) * 100 + '%';
     el.chooser.hidden = false;
+    root.classList.add('choosing');
+    chooserAsk = $('ch-ask').textContent;
     SFX.whoosh();
-    lockBackground(true, true);
+    lockBackground(true, false);
     setStatus(COPY.statusWaiting);
-    chooserButtons[0].focus();
+    updateLock();
+    if (!isLocked()) chooserButtons[0].focus();
   }
 
-  function choose(first) {
+  /*
+   * ME / THE MACHINE stay locked until every popup is closed. `pendingPopups`
+   * counts popups that are scheduled but not on screen yet, so a fast click
+   * can't sneak through before they arrive.
+   */
+  let pendingPopups = 0;
+  let chooserAsk = '';
+  let wasLocked = false;
+  const isLocked = () => !el.chooser.hidden && (livePopups().length + pendingPopups) > 0;
+  function updateLock() {
+    if (el.chooser.hidden) return;
+    const n = livePopups().length + pendingPopups;
+    const locked = n > 0;
+    el.chooserWin.classList.toggle('locked', locked);
+    chooserButtons.forEach((b) => b.setAttribute('aria-disabled', String(locked)));
+    const ask = $('ch-ask');
+    ask.classList.toggle('lock-msg', locked);
+    ask.textContent = locked ? `CLOSE YOUR ${n} POPUP${n === 1 ? '' : 'S'} FIRST.` : chooserAsk;
+    const active = document.activeElement;
+    const lost = !active || active === document.body || !active.isConnected || active.closest('.popup.closing');
+    if (locked && (lost || chooserButtons.includes(active))) {
+      const top = livePopups().pop();
+      if (top) top.querySelector('.popup-close').focus({ preventScroll: true });
+    } else if (!locked && (wasLocked || lost)) {
+      chooserButtons[0].focus({ preventScroll: true });
+    }
+    wasLocked = locked;
+  }
+
+  function choose(first, evt) {
+    if (isLocked()) {
+      SFX.invalid();
+      toast(pick(['Close your failures first, genius.', 'Popups first. Then more losing.', 'Locked. Accept your failures to continue.']), evt, true);
+      el.chooserWin.classList.remove('nope');
+      void el.chooserWin.offsetWidth;
+      el.chooserWin.classList.add('nope');
+      return;
+    }
     el.chooser.hidden = true;
-    lockBackground(false, true);
+    root.classList.remove('choosing');
+    lockBackground(false, false);
     startGame(first);
   }
-  chooserButtons.forEach((b) => b.addEventListener('click', () => choose(b.dataset.start)));
+  chooserButtons.forEach((b) => b.addEventListener('click', (e) => choose(b.dataset.start, e)));
+
+  /** Loss popups land on top of the who-starts window, one after another. */
+  function spawnLossPopups() {
+    const extra = [0, 1, 1, 1, 2, 2, 3, 4][level];
+    const ach = ACHIEVEMENTS[stats.streak];
+    const queue = [];
+    if (ach) queue.push(() => spawnPopup({ kind: 'achievement', bar: 'ACHIEVEMENT UNLOCKED', title: ach.title, msg: ach.msg }, { size: 'lg', noChain: true }));
+    for (let i = 0; i < Math.max(ach ? 0 : 1, extra - (ach ? 1 : 0)); i++) queue.push(() => spawnPopup(draw('popups', POPUPS)));
+    pendingPopups += queue.length;
+    updateLock();
+    queue.forEach((go, i) => setTimeout(() => { pendingPopups--; go(); }, calm() ? 0 : 450 + i * 260));
+  }
   // The title-bar ✕ is decorative. Clicking it gets you an insult, not an exit.
   el.chooser.querySelector('.chooser-bar .x').addEventListener('click', (e) => {
     SFX.invalid();
@@ -514,18 +578,12 @@
     void el.chooserWin.offsetWidth;
     el.chooserWin.classList.add('nope');
   });
-  el.chooser.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab') return; // no Escape: you have to pick
-    e.preventDefault();
-    const stops = chooserButtons.concat(soundButtons);
-    const i = stops.indexOf(document.activeElement);
-    stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
-  });
-  // Tabbing from the sound switches while the window is open goes back into it.
-  document.querySelector('.sound-toggles').addEventListener('keydown', (e) => {
+  // While choosing, Tab cycles through popups, the window's buttons and the sound switches. No Escape.
+  document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || el.chooser.hidden) return;
     e.preventDefault();
-    const stops = chooserButtons.concat(soundButtons);
+    const stops = livePopups().map((p) => p.querySelector('.popup-close'))
+      .concat(el.closeAll.hidden ? [] : [el.closeAll], chooserButtons, soundButtons);
     const i = stops.indexOf(document.activeElement);
     stops[(i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
   });
@@ -644,21 +702,16 @@
     if (aiWon) { flash(); setStatus(draw('statusLoss', COPY.statusLoss)); say(draw('aiWin', COPY.aiWin), 'laugh'); setMood('laugh', 2600); }
     else { setStatus(draw('statusDraw', COPY.statusDraw)); say(draw('draw', COPY.draw), 'annoyed'); setMood('annoyed', 2600); }
 
-    const hitMax = applyLevel();
+    const hitMax = applyLevel(); // at 7 losses this also launches the 64-popup burst
     if (level >= 3) shake();
-    if (!hitMax) {
-      const extra = [0, 1, 1, 1, 2, 2, 3, 4][level];
-      const ach = ACHIEVEMENTS[stats.streak];
-      setTimeout(() => {
-        if (ach) spawnPopup({ kind: 'achievement', bar: 'ACHIEVEMENT UNLOCKED', title: ach.title, msg: ach.msg }, { size: 'lg', noChain: true });
-        for (let i = 0; i < extra - (ach ? 1 : 0); i++) setTimeout(() => spawnPopup(draw('popups', POPUPS)), calm() ? 0 : i * 160);
-      }, calm() ? 0 : 500);
-    }
 
     if (stats.streak >= LOSER_AT) { setTimeout(enterLoserMode, calm() ? 400 : 1600); return; }
-    // Let the loss sink in (and the pattern message play) before asking again.
+    // Let the loss sink in (and the pattern message play), then the window and its popups.
     const wait = calm() ? 500 : hitMax ? 4300 : 1500;
-    setTimeout(() => showChooser(aiWon ? 'loss' : 'draw'), wait);
+    setTimeout(() => {
+      showChooser(aiWon ? 'loss' : 'draw');
+      if (!hitMax) spawnLossPopups();
+    }, wait);
   }
 
   /* ------------------------------------------------------------------------
@@ -693,6 +746,7 @@
       rain.appendChild(s);
     }
     el.chooser.hidden = true;
+    root.classList.remove('choosing');
     clearPopups(); // a moment of clarity to read the verdict, then the storm
     el.ending.hidden = false;
     lockBackground(true, false); // popups stay clickable on top of the ending
