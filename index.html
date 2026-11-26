@@ -192,6 +192,20 @@
   .modal footer b { font: 700 17px/1.2 var(--mono); }
   .modal footer button { background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 9px; padding: 9px 14px; font: 600 13px/1 var(--sans); }
 
+  /* Playground */
+  .play-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .play-grid { grid-template-columns: 1fr; } }
+  .play-card { display: flex; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+  .play-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .play-card h3 { margin: 0 0 4px; font-size: 19px; }
+  .play-card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .mini-board { flex: none; display: grid; grid-template-columns: repeat(3, 22px); gap: 3px; background: var(--border); padding: 3px; border-radius: 8px; }
+  .mini-board i { width: 22px; height: 22px; background: var(--surface); border-radius: 4px; display: grid; place-items: center; font: 700 14px/1 var(--mono); font-style: normal; }
+  .mini-board .x { color: var(--accent); } .mini-board .o { color: #e5484d; }
+  .play-card.soon { border-style: dashed; cursor: default; }
+  .play-card.soon:hover { transform: none; box-shadow: none; }
+  .soon-icon { flex: none; width: 72px; height: 72px; border-radius: 12px; border: 1px dashed var(--border); display: grid; place-items: center; color: var(--muted); font: 600 22px/1 var(--mono); }
+
   /* Skills */
   .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   @media (max-width: 860px) { .skills { grid-template-columns: 1fr; } }
@@ -229,6 +243,7 @@
     <nav aria-label="Primary">
       <ul>
         <li><a href="#work">Work</a></li>
+        <li class="hide-sm"><a href="#playground">Play</a></li>
         <li class="hide-sm"><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
         <li>
@@ -340,6 +355,33 @@
           </div>
         </div>
       </article>
+    </section>
+
+    <section id="playground" aria-labelledby="play-title">
+      <div class="section-head">
+        <h2 id="play-title">Playground</h2>
+        <p>Small things built for fun.</p>
+      </div>
+      <div class="play-grid">
+        <a class="play-card" href="tic-tac-toe/">
+          <div class="mini-board" aria-hidden="true">
+            <i class="x">X</i><i class="o">O</i><i class="x">X</i>
+            <i></i><i class="o">O</i><i class="x">X</i>
+            <i></i><i class="o">O</i><i></i>
+          </div>
+          <div>
+            <h3>Unbeatable Tic-Tac-Toe →</h3>
+            <p>A minimax computer player. You choose who starts; you can't win.</p>
+          </div>
+        </a>
+        <div class="play-card soon">
+          <div class="soon-icon" aria-hidden="true">+</div>
+          <div>
+            <h3>More coming soon</h3>
+            <p>New experiments will show up here.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section aria-labelledby="approach-title">
