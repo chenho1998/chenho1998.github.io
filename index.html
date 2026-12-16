@@ -202,6 +202,10 @@
   .mini-board { flex: none; display: grid; grid-template-columns: repeat(3, 22px); gap: 3px; background: var(--border); padding: 3px; border-radius: 8px; }
   .mini-board i { width: 22px; height: 22px; background: var(--surface); border-radius: 4px; display: grid; place-items: center; font: 700 14px/1 var(--mono); font-style: normal; }
   .mini-board .x { color: var(--accent); } .mini-board .o { color: #e5484d; }
+  .mini-cards { flex: none; position: relative; width: 72px; height: 72px; }
+  .mini-cards i { position: absolute; left: 18px; top: 6px; width: 36px; height: 52px; padding: 4px 5px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.12); font: 700 15px/1 var(--mono); font-style: normal; color: var(--fg); transform-origin: 50% 120%; }
+  .mini-cards i:nth-child(1) { transform: rotate(-22deg); color: #e5484d; }
+  .mini-cards i:nth-child(3) { transform: rotate(22deg); color: #e5484d; }
   .play-card.soon { border-style: dashed; cursor: default; }
   .play-card.soon:hover { transform: none; box-shadow: none; }
   .soon-icon { flex: none; width: 72px; height: 72px; border-radius: 12px; border: 1px dashed var(--border); display: grid; place-items: center; color: var(--muted); font: 600 22px/1 var(--mono); }
@@ -374,13 +378,15 @@
             <p>Unbeatable tic-tac-toe with a very bad attitude. It gets meaner every time you lose.</p>
           </div>
         </a>
-        <div class="play-card soon">
-          <div class="soon-icon" aria-hidden="true">+</div>
-          <div>
-            <h3>More coming soon</h3>
-            <p>New experiments will show up here.</p>
+        <a class="play-card" href="https://wildcard-run.projack1998.workers.dev" target="_blank" rel="noopener">
+          <div class="mini-cards" aria-hidden="true">
+            <i>♥</i><i>♠</i><i>♦</i>
           </div>
-        </div>
+          <div>
+            <h3>Wildcard Run →</h3>
+            <p>A cosy poker roguelike. Play hands for chips × mult, collect lucky charms and beat the boss tables with Mochi the dealer.</p>
+          </div>
+        </a>
       </div>
     </section>
 
