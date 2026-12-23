@@ -197,6 +197,8 @@
   @media (max-width: 720px) { .play-grid { grid-template-columns: 1fr; } }
   .play-card { display: flex; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
   .play-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .play-card.wide { grid-column: 1 / -1; }
+  .mini-tree { flex: none; width: 72px; height: 72px; }
   .play-card h3 { margin: 0 0 4px; font-size: 19px; }
   .play-card p { margin: 0; color: var(--muted); font-size: 15px; }
   .mini-board { flex: none; display: grid; grid-template-columns: repeat(3, 22px); gap: 3px; background: var(--border); padding: 3px; border-radius: 8px; }
@@ -367,6 +369,20 @@
         <p>Small things built for fun.</p>
       </div>
       <div class="play-grid">
+        <a class="play-card wide" href="christmas-tree/">
+          <svg class="mini-tree" viewBox="0 0 72 72" aria-hidden="true">
+            <rect width="72" height="72" rx="12" fill="#4a1428"/><circle cx="53" cy="24" r="11" fill="#e3a887"/><path d="M0 56q36-9 72 0v4a12 12 0 0 1-12 12H12A12 12 0 0 1 0 60z" fill="#c9808c"/>
+            <path d="M36 14 25 29h5l-9 12h6L17 54h38L45 41h6l-9-12h5z" fill="#1c6a4a"/>
+            <path d="M28 29q9 5 15 0M24 41q13 6 23 0" fill="none" stroke="#ffe3da" stroke-width="1.6" stroke-linecap="round"/>
+            <g fill="#ffb868"><circle cx="35" cy="24" r="1.6"/><circle cx="31" cy="36" r="1.6"/><circle cx="41" cy="37" r="1.6"/><circle cx="26" cy="49" r="1.6"/><circle cx="46" cy="50" r="1.6"/></g>
+            <g fill="#e0303f"><circle cx="39" cy="30" r="2.2"/><circle cx="36" cy="49" r="2.4"/><rect x="26" y="54" width="20" height="10" rx="2"/></g><path d="M26 57h20M26 61h20" stroke="#eebf7c" stroke-width="1.2"/>
+            <path d="m36 7 1.9 4.2 4.6.5-3.4 3.1.9 4.5-4-2.3-4 2.3.9-4.5-3.4-3.1 4.6-.5z" fill="#ffd99a"/>
+          </svg>
+          <div>
+            <h3>Music Box Christmas Tree →</h3>
+            <p>A 3D tree that winds itself up out of a toy drum, then plays a carol with every note lighting its own ring of lights. Three.js, with all the sound made in code.</p>
+          </div>
+        </a>
         <a class="play-card" href="tic-tac-toe/">
           <div class="mini-board" aria-hidden="true">
             <i class="x">X</i><i class="o">O</i><i class="x">X</i>
