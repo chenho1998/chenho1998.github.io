@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 192" fill-rule="evenodd">
+<title>Bullet Line</title>
+<defs>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#477bff"/><stop offset="1" stop-color="#1437e0"/></linearGradient>
+ <g id="type" transform="translate(41 8) skewX(-10)">
+  <path fill="#0b1935" d="M0 0h51l10 10v24l-8 7 8 7v23L51 81H0Zm21 17v15h18V17Zm0 31v15h18V48ZM66 0h22v62h16V0h22v70l-11 11H77L66 70ZM132 0h22v62h28v19h-50ZM186 0h22v62h28v19h-50ZM240 0h53v18h-32v13h26v17h-26v15h32v18h-53ZM298 0h59v19h-19v62h-22V19h-18Z"/>
+  <path fill="url(#blue)" d="M110 88h25v66h33v19h-58ZM174 88h25v85h-25ZM206 88h22l24 42V88h23v85h-22l-24-42v42h-23ZM282 88h61v19h-37v13h30v19h-30v15h37v19h-61Z"/>
+  <path fill="#ff5215" d="M-2 120h17v15H-2ZM20 120h60l20 7.5L80 135H20ZM36 97h53l12 12H36ZM36 146h65l-12 12H36Z"/>
+ </g>
+</defs>
+<use href="#type" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+<use href="#type"/>
+</svg>

@@ -1,0 +1,20 @@
+/* The gold ring marks the exact beat. A brushed band shows the whole playable window. */
+#app #tray.keys:has(.rhythm) #fuse { display:none }
+#app #tray.keys:has(.rhythm) #time { font:700 clamp(12px,2vh,18px)/1 var(--body,system-ui); height:32px; top:-19px; width:auto; min-width:94px; padding:5px 13px; margin:0; border-width:2px; left:50%; translate:-50% 0; white-space:nowrap }
+#app #row.rhythm { inset:5px 9px 4px; overflow:hidden; border-radius:14px; isolation:isolate; --w:var(--note); --h:var(--note) }
+.rhythm .track { position:absolute; left:0; right:0; top:50%; height:2px; background:#ffcf724d; box-shadow:0 -7px #eccf8317,0 7px #eccf8317 }
+.rhythm .track::after { content:''; position:absolute; inset:-3px 0; background:radial-gradient(circle,#fff1c288 1.5px,transparent 2px) 0 50% / 28px 8px }
+.rhythm .zone { position:absolute; height:96%; top:2%; width:var(--zone); left:var(--strike); transform:translateX(-50%); background:linear-gradient(0deg,#ffc13e38,#f2b0300d 45%,#ffc13e38); border-inline:1px solid #ffdb8644; border-radius:10px }
+.rhythm .ring { position:absolute; left:var(--strike); top:50%; translate:-50% -50%; width:calc(var(--note)*1.39); aspect-ratio:1; border:3px solid #ffda73; border-radius:50%; box-shadow:0 0 0 2px #652704,0 0 15px #ffa4279e,inset 0 0 14px #ffbc4654; background:#160e1580 }
+.rhythm .ring:before,.rhythm .ring:after { content:''; position:absolute; left:50%; translate:-50% 0; background:#ffde7f; width:calc(var(--note)*.27); height:calc(var(--note)*.18); top:-12%; clip-path:polygon(0 0,100% 0,50% 100%) }
+.rhythm .ring:after { top:auto; bottom:-12%; rotate:180deg }
+.rhythm.in-time .ring { border-color:#fff7c4; background:#ffc74393; box-shadow:0 0 0 3px #ffa430,0 0 24px #ffac25 }
+#app #row.rhythm .key { top:50%; left:0; margin:calc(-.5 * var(--note)) 0 0; width:var(--note); height:var(--note); border-radius:28%; will-change:transform; outline:0; filter:none; border:2px solid #ffc877; color:#fffce8; box-shadow:inset 0 2px #fffa,0 3px #591f14,0 4px 8px #0009 }
+#app #row.rhythm .key.v { box-shadow:inset 0 2px #fffa,0 3px #004138,0 4px 8px #0009 }
+#app #row.rhythm .key.now.hot { outline:2px solid white; outline-offset:1px; filter:brightness(1.3) }
+#app #row.rhythm .key.done { display:none }
+#app[data-quality=luxury] #row.rhythm .key { background:radial-gradient(ellipse at 50% -30%,#ffe099,#f24a28 40%,#a2100b 88%) }
+#app[data-quality=luxury] #row.rhythm .key.v { background:radial-gradient(ellipse at 50% -30%,#c6ffd5,#16b59c 40%,#006561 88%) }
+#app[data-quality=luxury] #row.rhythm .ring { outline:1px dashed #fff4bc; outline-offset:3px }
+#app #row.rhythm .key svg { width:70%; filter:drop-shadow(0 2px 1px #46181870) }
+#app #row.rhythm::after { content:''; position:absolute; inset:0 0 0 auto; width:8%; pointer-events:none; background:linear-gradient(to right,transparent,#021a2766) }

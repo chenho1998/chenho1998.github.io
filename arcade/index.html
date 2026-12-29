@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e19">
+<title>0.26 Arcade</title>
+<meta property="og:title" content="0.26 Arcade">
+<meta property="og:description" content="Play five quick reaction games. Dance on the beat, pour tea, parry a blade, dodge a laser or save a penalty with your keyboard or touch screen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chenho1998.github.io/arcade/">
+<meta property="og:image" content="https://chenho1998.github.io/arcade/art/lion-leap.webp">
+<meta name="description" content="Play five quick reaction games. Dance on the beat, pour tea, parry a blade, dodge a laser or save a penalty with your keyboard or touch screen.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fcf6ed;background:#090e19}
+body{margin:0;background:radial-gradient(ellipse at 42% 0,#1a3041,transparent 71%) fixed;min-height:100vh}
+main{width:min(94vw,1500px);margin:auto;padding:clamp(17px,3.8vh,46px) 0}
+header,footer,.bar,.brand{display:flex;align-items:center;justify-content:space-between}
+.brand{gap:12px;justify-content:start;font-size:18px;font-weight:820}
+.brand b{font:italic 1000 24px/1 system-ui;background:#ffd16e;color:#141115;letter-spacing:-1px;border-radius:8px;padding:6px 12px 8px 9px;transform:skew(-5deg)}
+h1{font-size:clamp(22px,2.8vw,48px);letter-spacing:-.042em;margin:3vh 0 2vh;line-height:1.16}
+header small,footer{font-size:14px;color:#ccdae7}
+section{display:grid;grid-template-columns:1.9fr 1fr 1fr;gap:clamp(11px,1.5vw,24px)}
+a{display:flex;flex-direction:column;border:1px solid #ffffff26;box-shadow:0 10px 22px #01081169;text-decoration:none;color:inherit;overflow:hidden;border-radius:18px;background:#192638;transition:border-color .17s,transform .17s}
+a:first-child{grid-row:span 2}
+a:hover,a:focus-visible{border-color:#ffd16e;transform:translateY(-3px);outline:0}
+.art{flex:auto;position:relative;aspect-ratio:16/9}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+a:first-child img{object-position:10% center}
+.bar{font-weight:740;letter-spacing:-.025em;padding:clamp(10px,1vw,18px);font-size:clamp(15px,1.3vw,22px);gap:8px}
+.play{display:grid;flex:none;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffd16e;color:#1d1a1b}
+.play:before{content:'';margin-left:3px;border:7px solid transparent;border-left:11px solid currentColor;border-right:none}
+a:first-child .bar{padding:clamp(15px,1.7vw,26px);font-size:clamp(20px,1.95vw,32px)}
+a:first-child .play{width:auto;border-radius:9px;padding:0 18px;height:46px;font-size:17px;font-weight:810;display:flex;gap:9px}
+a:first-child .play:after{content:'Play'}
+small{font-weight:500;letter-spacing:0}
+.bar small{display:block;font-size:clamp(12px,1vw,16px);color:#cee0ee;margin-top:4px}
+footer{margin:24px 0;gap:12px;line-height:1.5}
+kbd{font:700 13px/1.4 system-ui;background:#f6f9ff13;padding:3px 7px;border:1px solid #f6f9ff36;border-radius:5px}
+@media(max-width:900px){
+section{grid-template-columns:1fr 1fr}
+a:first-child{grid-column:span 2}
+header small,footer div{display:none}
+main{width:min(94%,660px)}
+footer{font-size:13px;margin-top:16px}
+a{border-radius:13px}
+}
+@media(max-width:500px){.play{height:24px;width:24px}.play:before{border-width:5px 0 5px 8px}.bar{font-size:14px}.bar small{display:none}a:first-child .bar small{display:block;font-size:12px}.art{aspect-ratio:1}a:first-child .art{aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){a:hover,a:focus-visible{transform:none}a{transition:none}}
+</style>
+<main>
+<header><div class="brand"><b>0.26</b> Arcade</div><small>5 games &nbsp; / &nbsp; Single player</small></header>
+<h1>Choose a game</h1>
+<section aria-label="Games"></section>
+<footer><span>Choose <strong>Luxury</strong> in any game for richer graphics. Each game saves your choice.</span><div><kbd>↑ ↓ ← →</kbd> &nbsp; <kbd>W A S D</kbd> &nbsp; or tap to play</div></footer>
+</main>
+<script>
+const games=[
+ ['lion-leap','Lion Leap','Leap from pole to pole on the beat'],
+ ['mamak-rush','Mamak Rush','Serve the morning rush'],
+ ['one-breath','One Breath','Parry every strike'],
+ ['bullet-line','Bullet Line','Dodge the laser'],
+ ['golden-gloves','Golden Gloves','Save the penalty']
+];
+document.querySelector('section').innerHTML=games.map(([id,name,line],i)=>
+ '<a href="./'+id+'/" aria-label="Play '+name+'"><picture class="art">'+(i?'<source media="(max-width:500px)" srcset="./art/'+id+'-square.webp">':'')+
+ '<img alt="" src="./art/'+id+'.webp"></picture><div class="bar"><span>'+name+'<small>'+line+'</small></span><i class="play" aria-hidden="true"></i></div></a>').join('');
+</script>
+</html>

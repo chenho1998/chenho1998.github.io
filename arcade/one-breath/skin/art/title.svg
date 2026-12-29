@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 260">
+  <!-- Brush lettering for the game title. Each glyph is a separate ink outline. -->
+  <defs>
+    <filter id="brush" x="-6%" y="-10%" width="112%" height="120%">
+      <feTurbulence type="fractalNoise" seed="17" baseFrequency=".037 .26" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/>
+    </filter>
+    <path id="e" d="M5 8L70 2L65 9L76 8L60 26L30 27L28 44L62 41L56 52L64 52L53 61L26 66L23 91L67 82L63 92L72 90L51 108L0 115L5 25L-2 23Z"/>
+  </defs>
+  <g transform="translate(30 10) skewX(-9)" fill="#101f26" fill-rule="evenodd" filter="url(#brush)">
+    <g transform="translate(113 -2)">
+      <path d="M64 5Q86 9 81 61Q76 104 37 118Q10 122 2 90Q-5 50 25 21L38 12L26 24Q53 3 64 5ZM49 27Q22 40 26 87Q31 106 47 82Q59 67 57 36Z"/>
+      <path transform="translate(89)" d="M6 21L16 7L33 14L59 67L56 8L69 3L79 10L73 103L57 118L26 60L22 112L11 110L5 116L1 28Z"/>
+      <use href="#e" x="180" y="2"/>
+      <g transform="translate(278 35) rotate(-7)">
+        <path fill="#d12f1a" d="M0 0H43V53H0Z"/>
+        <g fill="#fff3db" transform="translate(7 7)">
+          <path d="M0 15L29 12L28 18L0 20ZM1 0H30V5H1ZM1 29L28 27L27 33L2 38Z"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(7 121)">
+      <path d="M3 13Q67 -16 76 20Q79 35 50 52Q82 58 73 82Q61 112 2 115L5 28L-4 26ZM28 27L27 48Q47 40 49 27Q45 20 28 27ZM26 65L24 94Q49 82 48 69Q44 61 26 65Z"/>
+      <path transform="translate(86)" d="M-5 17Q61 -16 72 19Q81 44 45 61L87 111L65 110L63 116L25 72L24 108L12 109L5 116L3 29ZM26 25L25 49Q46 41 48 29Q46 19 26 25Z"/>
+      <use href="#e" x="179" y="1"/>
+      <path transform="translate(256)" d="M-6 117L12 76L7 75L16 61L41 6L54 10L61 5L81 112L69 109L56 114L52 78L30 82L15 111ZM37 62L52 59L47 35Z"/>
+      <path transform="translate(335)" d="M1 7L88 2L78 14L84 14L72 24L53 26L48 104L37 107L29 115L27 28L-1 31L7 19L-3 19Z"/>
+      <path transform="translate(427)" d="M4 12L27 4L24 50L53 45L55 10L78 1L76 108L66 103L55 113L54 67L23 72L22 104L11 111L2 105Z"/>
+    </g>
+  </g>
+  <path d="M4 129Q65 118 119 125L98 128L111 130L4 133ZM441 128L512 121L535 127L502 129L530 131L438 133Z" fill="#d53420"/>
+</svg>

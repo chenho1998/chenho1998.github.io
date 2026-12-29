@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 452 223" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<title>Golden Gloves</title>
+<defs>
+ <path id="g" d="M48 14C46-8 4-7 4 34S49 79 49 49V36H33"/>
+ <path id="o" d="M27 0C-6 0-6 68 27 68S60 0 27 0Z"/>
+ <path id="l" d="M7 0V66H43"/>
+ <path id="e" d="M46 1H6V67H46M7 33H38"/>
+ <g id="gold">
+  <use href="#g"/><use x="68" href="#o"/><use x="138" href="#l"/>
+  <path d="M204 1V67H216C253 67 253 1 216 1Z"/>
+  <use x="263" href="#e"/>
+  <path d="M334 68V0L375 68V0"/>
+ </g>
+ <g id="gloves">
+  <use href="#g"/><use x="68" href="#l"/><use x="121" href="#o"/>
+  <path d="M187 0L209 68H217L237 0"/>
+  <use x="252" href="#e"/>
+  <path d="M361 6C342-10 306 7 324 24C335 33 369 34 361 55C356 69 331 73 319 61"/>
+ </g>
+ <g id="words" transform="translate(51 32) skewX(-8)"><use href="#gold"/><use x="10" y="88" href="#gloves"/></g>
+</defs>
+<g transform="rotate(-3 226 110)">
+ <use href="#words" stroke="#fff6d9" stroke-width="51" y="5"/>
+ <use href="#words" stroke="#182342" stroke-width="43" y="6"/>
+ <use href="#words" stroke="#182342" stroke-width="40"/>
+ <use href="#words" stroke="#b03619" stroke-width="24" y="3"/>
+ <g transform="translate(51 32) skewX(-8)" stroke-width="22">
+  <use href="#gold" stroke="#fff7de"/>
+  <use x="10" y="88" href="#gloves" stroke="#ffcb40"/>
+ </g>
+</g>
+</svg>
